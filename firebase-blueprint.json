@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "users": {
+      "title": "Users",
+      "description": "User profile information",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "categories": {
+      "title": "Categories",
+      "description": "User categories",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "icon": { "type": "string" },
+        "color": { "type": "string" }
+      }
+    },
+    "accounts": {
+      "title": "Accounts",
+      "description": "User financial accounts",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "balance": { "type": "number" },
+        "color": { "type": "string" },
+        "icon": { "type": "string" }
+      }
+    },
+    "transactions": {
+      "title": "Transactions",
+      "description": "User transactions",
+      "properties": {
+        "userId": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string" },
+        "date": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "accountId": { "type": "string" }
+      }
+    },
+    "budgets": {
+      "title": "Budgets",
+      "description": "User budgets",
+      "properties": {
+        "userId": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "amount": { "type": "number" }
+      }
+    },
+    "goals": {
+      "title": "Goals",
+      "description": "User financial goals",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" }
+      }
+    },
+    "reminders": {
+      "title": "Reminders",
+      "description": "User payment reminders",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "isPaid": { "type": "boolean" }
+      }
+    }
+  }
+}
