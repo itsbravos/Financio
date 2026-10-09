@@ -20,6 +20,10 @@ import { CategoryModal } from './components/CategoryModal';
 import { ReminderModal } from './components/ReminderModal';
 import { AuthModal } from './components/AuthModal';
 import { AuthScreen } from './components/AuthScreen';
+import { SeriesScopeModal, SeriesScope } from './components/SeriesScopeModal';
+import { ImportModal } from './components/ImportModal';
+import { DataModal } from './components/DataModal';
+import { InvoicesModal } from './components/InvoicesModal';
 
 import {
   ActiveTab,
@@ -44,7 +48,6 @@ import {
   saveGoals,
   loadReminders,
   saveReminders,
-  resetToInitialData,
 } from './utils/storage';
 
 import { auth, onAuthStateChanged, signOut, User } from './lib/firebase';
@@ -66,10 +69,15 @@ import {
 } from './utils/firestoreSync';
 
 import { getCurrentMonthFormatted } from './utils/formatters';
+import { getRecurrenceDates } from './utils/recurrence';
+import { applyTransaction, isTransactionPending, todayISO } from './utils/balances';
+import { BackupData } from './utils/exporters';
+import { useTheme } from './utils/theme';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const { theme, toggleTheme } = useTheme();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -103,6 +111,17 @@ export default function App() {
 
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [categoryToEdit, setCategoryToEdit] = useState<Category | null>(null);
+
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isDataModalOpen, setIsDataModalOpen] = useState(false);
+  const [invoiceCardId, setInvoiceCardId] = useState<string | null>(null);
+
+  // Edit/delete of an entry that belongs to a series waits for the user to pick the scope
+  const [pendingSeriesAction, setPendingSeriesAction] = useState<
+    | { kind: 'edit'; txData: Omit<Transaction, 'id'>; id: string }
+    | { kind: 'delete'; id: string }
+    | null
+  >(null);
 
   const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
   const [reminderToEdit, setReminderToEdit] = useState<Reminder | null>(null);
@@ -141,162 +160,246 @@ export default function App() {
   }, [currentUser]);
 
 
-  // Update Account Balances Helper
-  const updateAccountBalance = (
-    accs: Account[],
-    accountId: string,
-    deltaAmount: number,
-    isCreditCard: boolean
-  ): Account[] => {
-    return accs.map((a) => {
-      if (a.id === accountId) {
-        if (isCreditCard) {
-          // For credit card, balance represents invoice amount (stored as negative or debt)
-          return { ...a, balance: a.balance - deltaAmount };
-        }
-        return { ...a, balance: a.balance + deltaAmount };
-      }
-      return a;
+  // Persists only what changed: the given transactions, the removed ids and the accounts whose balance moved
+  const commitTransactions = (upserts: Transaction[], deletedIds: string[], nextAccounts: Account[]) => {
+    const changedAccounts = nextAccounts.filter((a) => {
+      const previous = accounts.find((p) => p.id === a.id);
+      return !previous || previous.balance !== a.balance;
     });
+
+    if (currentUser) {
+      const uid = currentUser.uid;
+      const writes: Promise<void>[] = [
+        ...upserts.map((tx) => saveTransactionToFirestore(uid, tx)),
+        ...deletedIds.map((id) => deleteTransactionFromFirestore(uid, id)),
+        ...changedAccounts.map((acc) => saveAccountToFirestore(uid, acc)),
+      ];
+      Promise.all(writes).catch((err) => console.error('Erro ao salvar lançamentos:', err));
+    } else {
+      const touched = new Set([...upserts.map((t) => t.id), ...deletedIds]);
+      const nextTransactions = [...upserts, ...transactions.filter((t) => !touched.has(t.id))];
+      setTransactions(nextTransactions);
+      saveTransactions(nextTransactions);
+      setAccounts(nextAccounts);
+      saveAccounts(nextAccounts);
+    }
   };
+
+  // Other entries of the same series that an edit/delete with this scope reaches
+  const getSeriesSiblings = (tx: Transaction, scope: SeriesScope): Transaction[] => {
+    if (!tx.seriesId || scope === 'one') return [];
+    return transactions.filter(
+      (t) => t.seriesId === tx.seriesId && t.id !== tx.id && (scope === 'all' || t.date > tx.date)
+    );
+  };
+
+  const hasSeriesSiblings = (tx?: Transaction) =>
+    !!tx?.seriesId && transactions.some((t) => t.seriesId === tx.seriesId && t.id !== tx.id);
 
   // Save Transaction Handler
   const handleSaveTransaction = (
     txData: Omit<Transaction, 'id'>,
-    idToUpdate?: string
+    idToUpdate?: string,
+    scope: SeriesScope = 'one'
   ) => {
-    let newTransactions = [...transactions];
-    let updatedAccounts = [...accounts];
+    const oldTx = idToUpdate ? transactions.find((t) => t.id === idToUpdate) : undefined;
+    const today = todayISO();
+    const now = Date.now();
+    let nextAccounts = accounts;
+    const upserts: Transaction[] = [];
 
-    if (idToUpdate) {
-      // Revert old transaction effect on account balance
-      const oldTx = transactions.find((t) => t.id === idToUpdate);
-      if (oldTx) {
-        const oldAccount = accounts.find((a) => a.id === oldTx.accountId);
-        const isCredit = oldAccount?.type === 'credit_card';
-        if (oldTx.type === 'income') {
-          updatedAccounts = updateAccountBalance(updatedAccounts, oldTx.accountId, -oldTx.amount, false);
-        } else if (oldTx.type === 'expense') {
-          updatedAccounts = updateAccountBalance(updatedAccounts, oldTx.accountId, oldTx.amount, isCredit);
-        } else if (oldTx.type === 'transfer' && oldTx.destinationAccountId) {
-          updatedAccounts = updateAccountBalance(updatedAccounts, oldTx.accountId, oldTx.amount, false);
-          updatedAccounts = updateAccountBalance(updatedAccounts, oldTx.destinationAccountId, -oldTx.amount, false);
-        }
-      }
+    if (oldTx) nextAccounts = applyTransaction(nextAccounts, oldTx, -1);
 
-      newTransactions = newTransactions.filter((t) => t.id !== idToUpdate);
-    }
+    const add = (tx: Transaction) => {
+      upserts.push(tx);
+      nextAccounts = applyTransaction(nextAccounts, tx, 1);
+    };
 
-    // Handle Installments Generation if installment > 1
-    if (txData.totalInstallments && txData.totalInstallments > 1) {
-      const perInstallmentAmount = txData.amount / txData.totalInstallments;
-      const [initYear, initMonth, initDay] = txData.date.split('-').map(Number);
+    // An entry that is already part of an installment plan or a replicated series is edited in place
+    const startsInstallments = (txData.totalInstallments ?? 0) > 1 && !oldTx?.totalInstallments;
+    const alreadyReplicated = !!(oldTx?.isRecurring && oldTx.recurrenceEndDate);
+    const recurrenceDates =
+      txData.isRecurring && txData.recurrenceEndDate && !alreadyReplicated
+        ? getRecurrenceDates(txData.date, txData.recurrenceEndDate, txData.recurrenceFrequency || 'monthly')
+        : [];
 
-      const generatedTxs: Transaction[] = [];
+    if (startsInstallments) {
+      const total = txData.totalInstallments!;
+      const perInstallment = parseFloat((txData.amount / total).toFixed(2));
+      // Monthly dates with the day clamped to shorter months
+      const far = `${Number(txData.date.slice(0, 4)) + 10}-12-31`;
+      const dates = getRecurrenceDates(txData.date, far, 'monthly').slice(0, total);
 
-      for (let i = 1; i <= txData.totalInstallments; i++) {
-        const installmentDate = new Date(initYear, initMonth - 1 + (i - 1), initDay);
-        const year = installmentDate.getFullYear();
-        const month = String(installmentDate.getMonth() + 1).padStart(2, '0');
-        const day = String(installmentDate.getDate()).padStart(2, '0');
-        const dateStr = `${year}-${month}-${day}`;
-
-        const newTx: Transaction = {
+      dates.forEach((date, i) => {
+        add({
           ...txData,
-          id: idToUpdate && i === 1 ? idToUpdate : `tx-${Date.now()}-${i}`,
-          amount: parseFloat(perInstallmentAmount.toFixed(2)),
-          date: dateStr,
-          description: `${txData.description} (${i}/${txData.totalInstallments}x)`,
-          currentInstallment: i,
-        };
+          id: idToUpdate && i === 0 ? idToUpdate : `tx-${now}-${i + 1}`,
+          amount: perInstallment,
+          date,
+          description: `${txData.description} (${i + 1}/${total}x)`,
+          currentInstallment: i + 1,
+          seriesId: `ser-${now}`,
+          isPaid: i === 0 ? txData.isPaid ?? date <= today : date <= today,
+        });
+      });
+    } else if (recurrenceDates.length > 1) {
+      recurrenceDates.forEach((date, i) => {
+        add({
+          ...txData,
+          id: idToUpdate && i === 0 ? idToUpdate : `tx-${now}-r${i + 1}`,
+          date,
+          seriesId: `ser-${now}`,
+          isPaid: i === 0 ? txData.isPaid ?? date <= today : date <= today,
+        });
+      });
+    } else {
+      add({
+        ...txData,
+        id: idToUpdate || `tx-${now}`,
+        // Fields the form does not edit are carried over from the saved entry
+        currentInstallment: oldTx?.totalInstallments ? oldTx.currentInstallment : txData.currentInstallment,
+        totalInstallments: oldTx?.totalInstallments ?? txData.totalInstallments,
+        seriesId: oldTx?.seriesId,
+        invoiceKey: oldTx?.invoiceKey,
+        isPaid: txData.isPaid ?? txData.date <= today,
+      });
 
-        generatedTxs.push(newTx);
-
-        // Update account balance for current installment
-        const targetAcc = updatedAccounts.find((a) => a.id === txData.accountId);
-        const isCredit = targetAcc?.type === 'credit_card';
-        if (txData.type === 'expense') {
-          updatedAccounts = updateAccountBalance(updatedAccounts, txData.accountId, -perInstallmentAmount, isCredit);
+      // Same change on the rest of the series; each entry keeps its own date, status and installment number
+      if (oldTx) {
+        const baseDescription = txData.description.replace(/ \(\d+\/\d+x\)$/, '');
+        for (const sibling of getSeriesSiblings(oldTx, scope)) {
+          nextAccounts = applyTransaction(nextAccounts, sibling, -1);
+          add({
+            ...sibling,
+            description: sibling.totalInstallments
+              ? `${baseDescription} (${sibling.currentInstallment}/${sibling.totalInstallments}x)`
+              : baseDescription,
+            amount: txData.amount,
+            type: txData.type,
+            categoryId: txData.categoryId,
+            subcategoryId: txData.subcategoryId,
+            accountId: txData.accountId,
+            notes: txData.notes,
+          });
         }
       }
-
-      newTransactions = [...generatedTxs, ...newTransactions];
-    } else {
-      // Single transaction
-      const newTx: Transaction = {
-        ...txData,
-        id: idToUpdate || `tx-${Date.now()}`,
-      };
-
-      newTransactions = [newTx, ...newTransactions];
-
-      // Apply account balance effect
-      const targetAcc = updatedAccounts.find((a) => a.id === txData.accountId);
-      const isCredit = targetAcc?.type === 'credit_card';
-
-      if (txData.type === 'income') {
-        updatedAccounts = updateAccountBalance(updatedAccounts, txData.accountId, txData.amount, false);
-      } else if (txData.type === 'expense') {
-        updatedAccounts = updateAccountBalance(updatedAccounts, txData.accountId, -txData.amount, isCredit);
-      } else if (txData.type === 'transfer' && txData.destinationAccountId) {
-        updatedAccounts = updateAccountBalance(updatedAccounts, txData.accountId, -txData.amount, false);
-        updatedAccounts = updateAccountBalance(updatedAccounts, txData.destinationAccountId, txData.amount, false);
-      }
     }
 
-    if (currentUser) {
-      for (const tx of newTransactions) {
-        saveTransactionToFirestore(currentUser.uid, tx);
-      }
-      for (const acc of updatedAccounts) {
-        saveAccountToFirestore(currentUser.uid, acc);
-      }
-    } else {
-      setTransactions(newTransactions);
-      saveTransactions(newTransactions);
-
-      setAccounts(updatedAccounts);
-      saveAccounts(updatedAccounts);
-    }
-
+    commitTransactions(upserts, [], nextAccounts);
     setTransactionToEdit(null);
     setPrefillTransactionData(null);
   };
 
-  // Delete Transaction Handler
-  const handleDeleteTransaction = (id: string) => {
-    const tx = transactions.find((t) => t.id === id);
-    let updatedAccounts = [...accounts];
-
-    if (tx) {
-      const targetAcc = accounts.find((a) => a.id === tx.accountId);
-      const isCredit = targetAcc?.type === 'credit_card';
-
-      if (tx.type === 'income') {
-        updatedAccounts = updateAccountBalance(updatedAccounts, tx.accountId, -tx.amount, false);
-      } else if (tx.type === 'expense') {
-        updatedAccounts = updateAccountBalance(updatedAccounts, tx.accountId, tx.amount, isCredit);
-      } else if (tx.type === 'transfer' && tx.destinationAccountId) {
-        updatedAccounts = updateAccountBalance(updatedAccounts, tx.accountId, tx.amount, false);
-        updatedAccounts = updateAccountBalance(updatedAccounts, tx.destinationAccountId, -tx.amount, false);
-      }
-    }
-
-    if (currentUser) {
-      deleteTransactionFromFirestore(currentUser.uid, id);
-      if (tx) {
-        for (const acc of updatedAccounts) {
-          saveAccountToFirestore(currentUser.uid, acc);
-        }
-      }
+  // Editing an entry of a series first asks how far the change should go
+  const requestSaveTransaction = (txData: Omit<Transaction, 'id'>, idToUpdate?: string) => {
+    const oldTx = idToUpdate ? transactions.find((t) => t.id === idToUpdate) : undefined;
+    if (idToUpdate && hasSeriesSiblings(oldTx)) {
+      setPendingSeriesAction({ kind: 'edit', txData, id: idToUpdate });
     } else {
-      if (tx) {
-        setAccounts(updatedAccounts);
-        saveAccounts(updatedAccounts);
-      }
-      const filtered = transactions.filter((t) => t.id !== id);
-      setTransactions(filtered);
-      saveTransactions(filtered);
+      handleSaveTransaction(txData, idToUpdate);
+    }
+  };
+
+  // Delete Transaction Handler
+  const handleDeleteTransaction = (id: string, scope: SeriesScope = 'one') => {
+    const tx = transactions.find((t) => t.id === id);
+    if (!tx) return;
+
+    const removed = [tx, ...getSeriesSiblings(tx, scope)];
+    const nextAccounts = removed.reduce((accs, t) => applyTransaction(accs, t, -1), accounts);
+    commitTransactions([], removed.map((t) => t.id), nextAccounts);
+  };
+
+  const requestDeleteTransaction = (id: string) => {
+    const tx = transactions.find((t) => t.id === id);
+    if (hasSeriesSiblings(tx)) {
+      setPendingSeriesAction({ kind: 'delete', id });
+    } else {
+      handleDeleteTransaction(id);
+    }
+  };
+
+  const handleSeriesScopeChosen = (scope: SeriesScope) => {
+    if (pendingSeriesAction?.kind === 'edit') {
+      handleSaveTransaction(pendingSeriesAction.txData, pendingSeriesAction.id, scope);
+    } else if (pendingSeriesAction?.kind === 'delete') {
+      handleDeleteTransaction(pendingSeriesAction.id, scope);
+    }
+    setPendingSeriesAction(null);
+  };
+
+  // Paid/pending does not touch the stored balance: it only decides whether the entry counts in the current one
+  const handleTogglePaidTransaction = (id: string) => {
+    const tx = transactions.find((t) => t.id === id);
+    if (!tx) return;
+    commitTransactions([{ ...tx, isPaid: isTransactionPending(tx) }], [], accounts);
+  };
+
+  const handleImportTransactions = (items: Omit<Transaction, 'id'>[]) => {
+    const now = Date.now();
+    const created: Transaction[] = items.map((item, i) => ({ ...item, id: `tx-${now}-i${i + 1}` }));
+    const nextAccounts = created.reduce((accs, tx) => applyTransaction(accs, tx, 1), accounts);
+    commitTransactions(created, [], nextAccounts);
+  };
+
+  const handlePayInvoice = (cardId: string, invoiceKey: string, amount: number, fromAccountId: string) => {
+    const card = accounts.find((a) => a.id === cardId);
+    if (!card || amount <= 0) return;
+    const [year, month] = invoiceKey.split('-');
+    const payment: Transaction = {
+      id: `tx-${Date.now()}`,
+      description: `Pagamento fatura ${card.name} (${month}/${year})`,
+      amount,
+      type: 'transfer',
+      date: todayISO(),
+      categoryId: 'cat-outros',
+      accountId: fromAccountId,
+      destinationAccountId: cardId,
+      isRecurring: false,
+      isPaid: true,
+      invoiceKey,
+    };
+    commitTransactions([payment], [], applyTransaction(accounts, payment, 1));
+  };
+
+  // Restores a backup by adding/overwriting items with the same id; nothing that is not in the file is removed
+  const handleRestoreBackup = (backup: BackupData) => {
+    if (currentUser) {
+      const uid = currentUser.uid;
+      const writes: Promise<void>[] = [
+        ...backup.categories.map((item) => saveCategoryToFirestore(uid, item)),
+        ...backup.accounts.map((item) => saveAccountToFirestore(uid, item)),
+        ...backup.transactions.map((item) => saveTransactionToFirestore(uid, item)),
+        ...backup.budgets.map((item) => saveBudgetToFirestore(uid, item)),
+        ...backup.goals.map((item) => saveGoalToFirestore(uid, item)),
+        ...backup.reminders.map((item) => saveReminderToFirestore(uid, item)),
+      ];
+      Promise.all(writes).catch((err) => console.error('Erro ao restaurar backup:', err));
+    } else {
+      const merge = <T extends { id: string }>(current: T[], incoming: T[]): T[] => {
+        const ids = new Set(incoming.map((item) => item.id));
+        return [...incoming, ...current.filter((item) => !ids.has(item.id))];
+      };
+      const next = {
+        categories: merge(categories, backup.categories),
+        accounts: merge(accounts, backup.accounts),
+        transactions: merge(transactions, backup.transactions),
+        budgets: merge(budgets, backup.budgets),
+        goals: merge(goals, backup.goals),
+        reminders: merge(reminders, backup.reminders),
+      };
+      setCategories(next.categories);
+      saveCategories(next.categories);
+      setAccounts(next.accounts);
+      saveAccounts(next.accounts);
+      setTransactions(next.transactions);
+      saveTransactions(next.transactions);
+      setBudgets(next.budgets);
+      saveBudgets(next.budgets);
+      setGoals(next.goals);
+      saveGoals(next.goals);
+      setReminders(next.reminders);
+      saveReminders(next.reminders);
     }
   };
 
@@ -512,32 +615,19 @@ export default function App() {
     }
   };
 
-  // Reset Demo Data
-  const handleResetData = () => {
-    if (window.confirm('Deseja restaurar os dados de exemplo padrão?')) {
-      const reset = resetToInitialData();
-      setCategories(reset.categories);
-      setAccounts(reset.accounts);
-      setTransactions(reset.transactions);
-      setBudgets(reset.budgets);
-      setGoals(reset.goals);
-      setReminders(reset.reminders || []);
-    }
-  };
-
   // 1. Loading State
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0A0A0A] text-white">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-fg">
         <div className="flex flex-col items-center gap-4 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-tr from-[#818CF8] to-[#6366F1] text-black font-black text-2xl shadow-xl shadow-[#818CF8]/30 animate-pulse">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-on-primary font-bold text-2xl shadow-xl shadow-primary/30 animate-pulse">
             $
           </div>
           <div>
-            <h2 className="text-sm font-black uppercase tracking-widest text-white">
+            <h2 className="text-sm font-semibold text-fg">
               Carregando Finanças
             </h2>
-            <p className="text-[11px] text-white/40 mt-1">
+            <p className="text-xs text-faint mt-1">
               Verificando sessão segura...
             </p>
           </div>
@@ -553,8 +643,8 @@ export default function App() {
 
   // 3. Authenticated Dashboard Screen
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100 pb-16">
-      {/* Top Header & Navigation */}
+    <div className="min-h-screen bg-canvas font-sans text-fg antialiased pb-16 lg:pl-64">
+      {/* Sidebar, Top Bar & Navigation */}
       <Navbar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -565,10 +655,12 @@ export default function App() {
           setPrefillTransactionData(null);
           setIsTransactionModalOpen(true);
         }}
-        onResetData={handleResetData}
         currentUser={currentUser}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         onSignOut={handleSignOut}
+        onOpenDataModal={() => setIsDataModalOpen(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       {/* Main Container */}
@@ -608,7 +700,9 @@ export default function App() {
               setPrefillTransactionData(null);
               setIsTransactionModalOpen(true);
             }}
-            onDeleteTransaction={handleDeleteTransaction}
+            onDeleteTransaction={requestDeleteTransaction}
+            onTogglePaid={handleTogglePaidTransaction}
+            onOpenImport={() => setIsImportModalOpen(true)}
           />
         )}
 
@@ -629,6 +723,8 @@ export default function App() {
         {activeTab === 'accounts' && (
           <AccountsView
             accounts={accounts}
+            transactions={transactions}
+            onOpenInvoices={(card) => setInvoiceCardId(card.id)}
             onOpenAccountModal={(acc) => {
               setAccountToEdit(acc || null);
               setIsAccountModalOpen(true);
@@ -710,7 +806,7 @@ export default function App() {
           setTransactionToEdit(null);
           setPrefillTransactionData(null);
         }}
-        onSave={handleSaveTransaction}
+        onSave={requestSaveTransaction}
         transactionToEdit={transactionToEdit}
         categories={categories}
         accounts={accounts}
@@ -799,6 +895,37 @@ export default function App() {
         reminderToEdit={reminderToEdit}
         categories={categories}
         accounts={accounts}
+      />
+
+      <SeriesScopeModal
+        isOpen={!!pendingSeriesAction}
+        kind={pendingSeriesAction?.kind || 'edit'}
+        onChoose={handleSeriesScopeChosen}
+        onCancel={() => setPendingSeriesAction(null)}
+      />
+
+      <ImportModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImport={handleImportTransactions}
+        categories={categories}
+        accounts={accounts}
+        transactions={transactions}
+      />
+
+      <DataModal
+        isOpen={isDataModalOpen}
+        onClose={() => setIsDataModalOpen(false)}
+        onRestore={handleRestoreBackup}
+        data={{ categories, accounts, transactions, budgets, goals, reminders }}
+      />
+
+      <InvoicesModal
+        card={accounts.find((a) => a.id === invoiceCardId) || null}
+        onClose={() => setInvoiceCardId(null)}
+        accounts={accounts}
+        transactions={transactions}
+        onPay={handlePayInvoice}
       />
 
       <AuthModal

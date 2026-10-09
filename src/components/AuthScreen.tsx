@@ -92,37 +92,37 @@ export const AuthScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col justify-between selection:bg-[#818CF8] selection:text-black">
+    <div className="min-h-screen bg-canvas text-fg flex flex-col justify-between selection:bg-primary selection:text-on-primary">
       {/* Background Subtle Gradient Blobs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-[#818CF8]/10 blur-3xl" />
-        <div className="absolute top-1/2 -right-40 h-96 w-96 rounded-full bg-[#10B981]/10 blur-3xl" />
+        <div className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute top-1/2 -right-40 h-96 w-96 rounded-full bg-income/10 blur-3xl" />
       </div>
 
       {/* Top Bar */}
-      <header className="relative z-10 border-b border-white/10 bg-[#050505]/80 backdrop-blur-md px-6 py-4">
+      <header className="relative z-10 border-b border-line bg-canvas/80 backdrop-blur-md px-6 py-4">
         <div className="mx-auto max-w-7xl flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#818CF8] to-[#6366F1] text-black font-black shadow-lg shadow-[#818CF8]/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-primary to-[#6366F1] text-on-primary font-semibold shadow-lg shadow-primary/20">
               $
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-base font-black tracking-tight text-white uppercase">
+                <span className="text-base font-semibold tracking-tight text-fg">
                   Finanças Pessoal
                 </span>
-                <span className="rounded-full bg-[#818CF8]/20 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#818CF8] border border-[#818CF8]/30">
+                <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary border border-primary/30">
                   Nuvem Multi-Usuário
                 </span>
               </div>
-              <p className="text-[10px] text-white/40">
+              <p className="text-[11px] text-faint">
                 Controle financeiro inteligente, seguro e sincronizado
               </p>
             </div>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-xs text-white/50">
-            <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+          <div className="hidden sm:flex items-center gap-2 text-xs text-muted">
+            <ShieldCheck className="h-4 w-4 text-income" />
             <span>Dados protegidos por criptografia</span>
           </div>
         </div>
@@ -134,69 +134,69 @@ export const AuthScreen: React.FC = () => {
           {/* Left Hero & Features Description */}
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-bold text-white/80">
-                <Sparkles className="h-4 w-4 text-[#818CF8]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-fg/5 px-4 py-1.5 text-xs font-bold text-fg/80">
+                <Sparkles className="h-4 w-4 text-primary" />
                 <span>Faça login para acessar seu painel exclusivo</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-white leading-tight">
+              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-fg leading-tight">
                 Seu Controle Financeiro <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#818CF8] via-[#A5B4FC] to-[#34D399]">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#A5B4FC] to-[#34D399]">
                   Privado e Seguro
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-white/60 max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
                 Gerencie suas contas, cartões em BRL e moedas estrangeiras, orçamentos e relatórios em PDF com total isolamento de dados por usuário.
               </p>
             </div>
 
             {/* Feature Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-white/20 transition">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#818CF8]/10 text-[#818CF8]">
+              <div className="rounded-2xl border border-line bg-fg/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-line-strong transition">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Globe2 className="h-5 w-5" />
                 </div>
-                <h3 className="text-sm font-black uppercase tracking-tight text-white">
+                <h3 className="text-sm font-semibold tracking-tight text-fg">
                   Multi-Moeda (BRL, USD, EUR)
                 </h3>
-                <p className="text-xs text-white/50 leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Acompanhe cartões internacionais, contas Wise/Revolut e câmbio em tempo real.
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-white/20 transition">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#10B981]/10 text-[#10B981]">
+              <div className="rounded-2xl border border-line bg-fg/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-line-strong transition">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-income/10 text-income">
                   <TrendingUp className="h-5 w-5" />
                 </div>
-                <h3 className="text-sm font-black uppercase tracking-tight text-white">
+                <h3 className="text-sm font-semibold tracking-tight text-fg">
                   Sincronização em Tempo Real
                 </h3>
-                <p className="text-xs text-white/50 leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Seus dados salvos e atualizados instantaneamente em qualquer computador ou celular.
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-white/20 transition">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F59E0B]/10 text-[#F59E0B]">
+              <div className="rounded-2xl border border-line bg-fg/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-line-strong transition">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning/10 text-warning">
                   <PieChart className="h-5 w-5" />
                 </div>
-                <h3 className="text-sm font-black uppercase tracking-tight text-white">
+                <h3 className="text-sm font-semibold tracking-tight text-fg">
                   Relatórios & PDF
                 </h3>
-                <p className="text-xs text-white/50 leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Filtre por período, categorias e contas com exportação completa em PDF e CSV.
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-white/20 transition">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EC4899]/10 text-[#EC4899]">
+              <div className="rounded-2xl border border-line bg-fg/[0.02] p-5 backdrop-blur-sm space-y-2 hover:border-line-strong transition">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EC4899]/10 text-[#EC4899]">
                   <Bot className="h-5 w-5" />
                 </div>
-                <h3 className="text-sm font-black uppercase tracking-tight text-white">
+                <h3 className="text-sm font-semibold tracking-tight text-fg">
                   Consultor de IA
                 </h3>
-                <p className="text-xs text-white/50 leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   Recomendações inteligentes personalizadas com base no seu padrão de gastos.
                 </p>
               </div>
@@ -205,17 +205,17 @@ export const AuthScreen: React.FC = () => {
 
           {/* Right Login / Register Box */}
           <div className="lg:col-span-5 w-full max-w-md mx-auto">
-            <div className="rounded-3xl border border-white/10 bg-[#121212] p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+            <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-xl relative overflow-hidden">
               {/* Top Form Header */}
               <div className="text-center space-y-2 pb-2">
-                <h2 className="text-2xl font-black uppercase tracking-tight text-white">
+                <h2 className="text-2xl font-bold tracking-tight text-fg">
                   {mode === 'signin'
                     ? 'Acessar Conta'
                     : mode === 'signup'
                     ? 'Criar Conta Grátis'
                     : 'Recuperar Senha'}
                 </h2>
-                <p className="text-xs text-white/50">
+                <p className="text-xs text-muted">
                   {mode === 'signin'
                     ? 'Entre com suas credenciais ou conta do Google'
                     : mode === 'signup'
@@ -226,7 +226,7 @@ export const AuthScreen: React.FC = () => {
 
               {/* Mode Switcher Tabs */}
               {mode !== 'forgot' && (
-                <div className="mt-5 flex rounded-2xl bg-white/5 p-1 border border-white/10">
+                <div className="mt-5 flex rounded-xl bg-fg/5 p-1 border border-line">
                   <button
                     type="button"
                     onClick={() => {
@@ -234,10 +234,10 @@ export const AuthScreen: React.FC = () => {
                       setError(null);
                       setInfo(null);
                     }}
-                    className={`flex-1 rounded-xl py-2.5 text-xs font-black uppercase tracking-wider transition ${
+                    className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition ${
                       mode === 'signin'
-                        ? 'bg-white text-black shadow-md'
-                        : 'text-white/60 hover:text-white'
+                        ? 'bg-primary text-on-primary shadow-sm'
+                        : 'text-muted hover:text-fg'
                     }`}
                   >
                     Entrar
@@ -249,10 +249,10 @@ export const AuthScreen: React.FC = () => {
                       setError(null);
                       setInfo(null);
                     }}
-                    className={`flex-1 rounded-xl py-2.5 text-xs font-black uppercase tracking-wider transition ${
+                    className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition ${
                       mode === 'signup'
-                        ? 'bg-white text-black shadow-md'
-                        : 'text-white/60 hover:text-white'
+                        ? 'bg-primary text-on-primary shadow-sm'
+                        : 'text-muted hover:text-fg'
                     }`}
                   >
                     Cadastrar
@@ -264,17 +264,17 @@ export const AuthScreen: React.FC = () => {
               {mode !== 'forgot' && (
                 <div className="mt-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#818CF8] bg-[#818CF8]/10 px-2.5 py-1 rounded-full border border-[#818CF8]/30">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/30">
                       ★ Login Recomendado (Instantanêo)
                     </span>
-                    <span className="text-[10px] text-white/40 font-bold">Sem Senhas</span>
+                    <span className="text-[11px] text-faint font-bold">Sem Senhas</span>
                   </div>
 
                   <button
                     type="button"
                     onClick={handleGoogleSignIn}
                     disabled={loading}
-                    className="flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 py-4 text-xs font-black uppercase tracking-wider text-black transition hover:bg-slate-200 active:scale-[0.99] disabled:opacity-50 shadow-xl shadow-white/5"
+                    className="flex w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 py-4 text-xs font-semibold text-on-primary transition hover:bg-primary-hover active:scale-[0.99] disabled:opacity-50 shadow-xl shadow-black/5"
                   >
                     <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24">
                       <path
@@ -298,27 +298,27 @@ export const AuthScreen: React.FC = () => {
                   </button>
 
                   <div className="pt-2 flex items-center gap-3">
-                    <div className="h-[1px] flex-1 bg-white/10" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-white/30">
+                    <div className="h-[1px] flex-1 bg-fg/10" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">
                       Ou usar E-mail e Senha
                     </span>
-                    <div className="h-[1px] flex-1 bg-white/10" />
+                    <div className="h-[1px] flex-1 bg-fg/10" />
                   </div>
                 </div>
               )}
 
               {/* Error / Success Feedback */}
               {error && (
-                <div className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-semibold text-red-300 space-y-3">
+                <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-semibold text-expense space-y-3">
                   <div className="flex items-start gap-2.5">
-                    <AlertCircle className="h-5 w-5 shrink-0 text-red-400 mt-0.5" />
+                    <AlertCircle className="h-5 w-5 shrink-0 text-expense mt-0.5" />
                     <span className="leading-relaxed">{error}</span>
                   </div>
                   {error.includes('Google') && (
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-black uppercase text-black hover:bg-slate-200 transition shadow-md"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover transition shadow-sm"
                     >
                       <span>Entrar com Google Agora</span>
                     </button>
@@ -327,7 +327,7 @@ export const AuthScreen: React.FC = () => {
               )}
 
               {info && (
-                <div className="mt-4 flex items-center gap-2 rounded-2xl border border-green-500/30 bg-green-500/10 p-3.5 text-xs font-semibold text-green-400">
+                <div className="mt-4 flex items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 p-3.5 text-xs font-semibold text-income">
                   <Sparkles className="h-4 w-4 shrink-0" />
                   <span>{info}</span>
                 </div>
@@ -337,36 +337,36 @@ export const AuthScreen: React.FC = () => {
               <form onSubmit={handleEmailAuth} className="mt-4 space-y-4">
                 {mode === 'signup' && (
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint mb-1">
                       Nome Completo *
                     </label>
                     <div className="relative">
-                      <UserIcon className="absolute left-3.5 top-3.5 h-4 w-4 text-white/40" />
+                      <UserIcon className="absolute left-3.5 top-3.5 h-4 w-4 text-faint" />
                       <input
                         type="text"
                         required
                         placeholder="Seu nome completo"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full rounded-2xl border border-white/10 bg-white/5 pl-10 pr-4 py-3 text-xs font-semibold text-white placeholder-white/20 focus:border-white focus:outline-none"
+                        className="w-full rounded-xl border border-line bg-fg/5 pl-10 pr-4 py-3 text-xs font-semibold text-fg placeholder-faint focus:border-primary focus:outline-none"
                       />
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint mb-1">
                     E-mail *
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-white/40" />
+                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-faint" />
                     <input
                       type="email"
                       required
                       placeholder="seu.email@exemplo.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-2xl border border-white/10 bg-white/5 pl-10 pr-4 py-3 text-xs font-semibold text-white placeholder-white/20 focus:border-white focus:outline-none"
+                      className="w-full rounded-xl border border-line bg-fg/5 pl-10 pr-4 py-3 text-xs font-semibold text-fg placeholder-faint focus:border-primary focus:outline-none"
                     />
                   </div>
                 </div>
@@ -374,7 +374,7 @@ export const AuthScreen: React.FC = () => {
                 {mode !== 'forgot' && (
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
                         Senha *
                       </label>
                       {mode === 'signin' && (
@@ -385,21 +385,21 @@ export const AuthScreen: React.FC = () => {
                             setError(null);
                             setInfo(null);
                           }}
-                          className="text-[10px] font-bold text-[#818CF8] hover:underline"
+                          className="text-[11px] font-bold text-primary hover:underline"
                         >
                           Esqueceu a senha?
                         </button>
                       )}
                     </div>
                     <div className="relative">
-                      <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-white/40" />
+                      <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-faint" />
                       <input
                         type="password"
                         required
                         placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full rounded-2xl border border-white/10 bg-white/5 pl-10 pr-4 py-3 text-xs font-semibold text-white placeholder-white/20 focus:border-white focus:outline-none"
+                        className="w-full rounded-xl border border-line bg-fg/5 pl-10 pr-4 py-3 text-xs font-semibold text-fg placeholder-faint focus:border-primary focus:outline-none"
                       />
                     </div>
                   </div>
@@ -409,7 +409,7 @@ export const AuthScreen: React.FC = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-xs font-black uppercase tracking-wider text-black hover:bg-slate-200 transition active:scale-[0.99] disabled:opacity-50 shadow-lg"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-xs font-semibold text-on-primary hover:bg-primary-hover transition active:scale-[0.99] disabled:opacity-50 shadow-lg"
                   >
                     {mode === 'signin' ? (
                       <>
@@ -439,7 +439,7 @@ export const AuthScreen: React.FC = () => {
                         setError(null);
                         setInfo(null);
                       }}
-                      className="text-xs font-bold text-white/60 hover:text-white"
+                      className="text-xs font-bold text-muted hover:text-fg"
                     >
                       ← Voltar para o Login
                     </button>
@@ -452,7 +452,7 @@ export const AuthScreen: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#050505] px-6 py-4 text-center text-xs text-white/40">
+      <footer className="relative z-10 border-t border-line bg-canvas px-6 py-4 text-center text-xs text-faint">
         <p>© {new Date().getFullYear()} Finanças Pessoal — Sistema Multi-Usuário com Firebase Authentication & Firestore.</p>
       </footer>
     </div>

@@ -222,10 +222,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white">
-            Relatórios & <span className="text-white/40">Exportação</span>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-fg">
+            Relatórios & <span className="text-faint">Exportação</span>
           </h1>
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-muted">
             Filtre lançamentos por período, categoria e conta, e exporte relatórios em PDF ou CSV.
           </p>
         </div>
@@ -233,15 +233,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         <div className="flex items-center gap-2.5">
           <button
             onClick={handleExportPDF}
-            className="flex items-center gap-2 rounded-full bg-white/5 border border-white/15 px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-white hover:bg-white/10 transition"
+            className="flex items-center gap-2 rounded-full bg-fg/5 border border-line-strong px-5 py-2.5 text-xs font-semibold text-fg hover:bg-fg/10 transition"
           >
-            <FileText className="h-4 w-4 text-[#818CF8]" />
+            <FileText className="h-4 w-4 text-primary" />
             <span>Baixar PDF</span>
           </button>
 
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-[11px] font-black uppercase tracking-widest text-black hover:bg-slate-200 transition shadow-md"
+            className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover transition shadow-sm"
           >
             <Download className="h-4 w-4" />
             <span>Exportar CSV</span>
@@ -250,10 +250,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       </div>
 
       {/* Filters Bar */}
-      <div className="rounded-3xl border border-white/10 bg-[#121212] p-5 shadow-md space-y-4">
-        <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-          <Filter className="h-4 w-4 text-[#818CF8]" />
-          <h2 className="text-xs font-black uppercase tracking-widest text-white">
+      <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm space-y-4">
+        <div className="flex items-center gap-2 border-b border-line pb-3">
+          <Filter className="h-4 w-4 text-primary" />
+          <h2 className="text-xs font-semibold text-fg">
             Filtros do Relatório
           </h2>
         </div>
@@ -261,39 +261,39 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {/* Date Start */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint mb-1">
               Data Inicial
             </label>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-white"
+              className="w-full rounded-xl border border-line bg-fg/5 px-3 py-2 text-xs tabular-nums font-bold text-fg focus:outline-none focus:border-primary"
             />
           </div>
 
           {/* Date End */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint mb-1">
               Data Final
             </label>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-white"
+              className="w-full rounded-xl border border-line bg-fg/5 px-3 py-2 text-xs tabular-nums font-bold text-fg focus:outline-none focus:border-primary"
             />
           </div>
 
           {/* Category Filter */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint mb-1">
               Categoria
             </label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white focus:outline-none"
+              className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg focus:outline-none"
             >
               <option value="all">Todas Categorias</option>
               {categories.map((c) => (
@@ -306,13 +306,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
           {/* Account Filter */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint mb-1">
               Conta / Cartão
             </label>
             <select
               value={selectedAccount}
               onChange={(e) => setSelectedAccount(e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white focus:outline-none"
+              className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg focus:outline-none"
             >
               <option value="all">Todas as Contas</option>
               {accounts.map((a) => (
@@ -325,13 +325,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
           {/* Type Filter */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint mb-1">
               Tipo
             </label>
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value as any)}
-              className="w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white focus:outline-none"
+              className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg focus:outline-none"
             >
               <option value="all">Todos os Tipos</option>
               <option value="income">Apenas Receitas</option>
@@ -343,19 +343,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-3xl border border-white/10 bg-[#121212] p-5 text-white shadow-md">
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Entradas Filtradas</span>
-          <p className="text-2xl font-mono font-bold text-[#4ADE80] mt-1">{formatCurrency(totalIncome)}</p>
+        <div className="rounded-2xl border border-line bg-surface p-5 text-fg shadow-sm">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">Entradas Filtradas</span>
+          <p className="text-2xl tabular-nums font-bold text-income mt-1">{formatCurrency(totalIncome)}</p>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-[#121212] p-5 text-white shadow-md">
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Saídas Filtradas</span>
-          <p className="text-2xl font-mono font-bold text-[#F87171] mt-1">{formatCurrency(totalExpense)}</p>
+        <div className="rounded-2xl border border-line bg-surface p-5 text-fg shadow-sm">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">Saídas Filtradas</span>
+          <p className="text-2xl tabular-nums font-bold text-expense mt-1">{formatCurrency(totalExpense)}</p>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-[#121212] p-5 text-white shadow-md">
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Resultado Líquido</span>
+        <div className="rounded-2xl border border-line bg-surface p-5 text-fg shadow-sm">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-faint">Resultado Líquido</span>
           <p
-            className={`text-2xl font-mono font-bold mt-1 ${
-              balance >= 0 ? 'text-[#4ADE80]' : 'text-[#F87171]'
+            className={`text-2xl tabular-nums font-bold mt-1 ${
+              balance >= 0 ? 'text-income' : 'text-expense'
             }`}
           >
             {formatCurrency(balance)}
@@ -364,19 +364,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       </div>
 
       {/* Comparison Chart: Receitas vs Despesas (6 meses) */}
-      <div className="rounded-3xl border border-white/10 bg-[#121212] p-6 shadow-md">
-        <h2 className="text-lg font-black uppercase tracking-tight text-white mb-1">
+      <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+        <h2 className="text-lg font-semibold tracking-tight text-fg mb-1">
           Evolução Histórica (6 Meses)
         </h2>
-        <p className="text-xs text-white/50 mb-6">Comparativo entre entradas e saídas gerais</p>
+        <p className="text-xs text-muted mb-6">Comparativo entre entradas e saídas gerais</p>
 
-        <div className="h-72 w-full font-mono">
+        <div className="h-72 w-full tabular-nums">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={monthComparisonData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-              <XAxis dataKey="month" stroke="#737373" fontSize={11} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+              <XAxis dataKey="month" stroke="var(--faint)" fontSize={11} />
               <YAxis
-                stroke="#737373"
+                stroke="var(--faint)"
                 fontSize={11}
                 tickFormatter={(v) => `R$${v}`}
               />
@@ -384,44 +384,44 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 formatter={(val: number) => formatCurrency(val)}
                 contentStyle={{
                   borderRadius: '16px',
-                  backgroundColor: '#0A0A0A',
-                  borderColor: '#262626',
-                  color: '#fff',
-                  fontFamily: 'JetBrains Mono',
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--line-strong)',
+                  color: 'var(--fg)',
+                  fontSize: 12,
                 }}
               />
               <Legend />
-              <Bar dataKey="Receita" fill="#4ADE80" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="Despesa" fill="#F87171" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Receita" fill="var(--income)" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Despesa" fill="var(--expense)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Category Expenses Breakdown */}
-      <div className="rounded-3xl border border-white/10 bg-[#121212] p-6 shadow-md">
-        <h2 className="text-lg font-black uppercase tracking-tight text-white mb-1">
+      <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+        <h2 className="text-lg font-semibold tracking-tight text-fg mb-1">
           Maiores Gastos por Categoria
         </h2>
-        <p className="text-xs text-white/50 mb-6">Ranking de categorias para as despesas filtradas</p>
+        <p className="text-xs text-muted mb-6">Ranking de categorias para as despesas filtradas</p>
 
-        <div className="h-64 w-full font-mono">
+        <div className="h-64 w-full tabular-nums">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={categoryBarData} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="#262626" />
-              <XAxis type="number" stroke="#737373" fontSize={11} tickFormatter={(v) => `R$${v}`} />
-              <YAxis type="category" dataKey="category" stroke="#737373" fontSize={11} width={120} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+              <XAxis type="number" stroke="var(--faint)" fontSize={11} tickFormatter={(v) => `R$${v}`} />
+              <YAxis type="category" dataKey="category" stroke="var(--faint)" fontSize={11} width={120} />
               <Tooltip
                 formatter={(val: number) => formatCurrency(val)}
                 contentStyle={{
                   borderRadius: '16px',
-                  backgroundColor: '#0A0A0A',
-                  borderColor: '#262626',
-                  color: '#fff',
-                  fontFamily: 'JetBrains Mono',
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--line-strong)',
+                  color: 'var(--fg)',
+                  fontSize: 12,
                 }}
               />
-              <Bar dataKey="Gasto" fill="#818CF8" radius={[0, 6, 6, 0]} />
+              <Bar dataKey="Gasto" fill="var(--primary)" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

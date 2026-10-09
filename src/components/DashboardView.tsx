@@ -33,6 +33,7 @@ import {
 } from '../types';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import { CategoryIcon } from './CategoryIcon';
+import { getCurrentBalances } from '../utils/balances';
 
 interface DashboardViewProps {
   transactions: Transaction[];
@@ -49,7 +50,7 @@ interface DashboardViewProps {
 export const DashboardView: React.FC<DashboardViewProps> = ({
   transactions,
   categories,
-  accounts,
+  accounts: storedAccounts,
   budgets,
   goals,
   currentMonth,
@@ -57,6 +58,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenReceiptScanner,
   onNavigateTab,
 }) => {
+  // Current balances: pending/future entries stay out until they are paid
+  const currentBalances = getCurrentBalances(storedAccounts, transactions);
+  const accounts = storedAccounts.map((a) => ({ ...a, balance: currentBalances.get(a.id) ?? a.balance }));
+
   // Filter transactions for selected month
   const monthTransactions = transactions.filter((t) => t.date.startsWith(currentMonth));
 
@@ -122,28 +127,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       };
     });
 
-  // Recent 5 transactions
-  const recentTransactions = [...transactions]
+  // Recent transactions — recurring/installment entries dated in the future are not "recent" yet
+  const today = new Date();
+  const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const recentTransactions = transactions
+    .filter((t) => t.date <= todayISO)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 6);
 
   return (
     <div className="space-y-6">
       {/* Top Hero Banner & Quick Actions */}
-      <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between rounded-3xl bg-[#121212] border border-white/10 p-8 text-white shadow-2xl">
+      <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between rounded-2xl bg-surface border border-line p-8 text-fg shadow-xl">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.25em] text-white/70 border border-white/10">
+            <span className="rounded-full bg-fg/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-fg/80 border border-line">
               Resumo do Mês
             </span>
-            <span className="text-xs font-mono text-white/60">
-              Patrimônio Líquido: <strong className="text-white font-bold">{formatCurrency(totalNetWorth)}</strong>
+            <span className="text-xs tabular-nums text-muted">
+              Patrimônio Líquido: <strong className="text-fg font-bold">{formatCurrency(totalNetWorth)}</strong>
             </span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tighter leading-none pt-1">
-            Visão Geral <span className="text-white/30">Financeira</span>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-none pt-1">
+            Visão Geral <span className="text-faint">Financeira</span>
           </h1>
-          <p className="text-xs font-medium text-white/50 max-w-xl">
+          <p className="text-xs font-medium text-muted max-w-xl">
             Acompanhe entradas, saídas, faturas e o andamento dos seus orçamentos mensais com precisão.
           </p>
         </div>
@@ -151,14 +159,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={onOpenReceiptScanner}
-            className="flex items-center gap-2 rounded-full bg-white/5 border border-white/15 px-5 py-3 text-xs font-black uppercase tracking-wider text-white hover:bg-white/10 transition"
+            className="flex items-center gap-2 rounded-full bg-fg/5 border border-line-strong px-5 py-3 text-xs font-semibold text-fg hover:bg-fg/10 transition"
           >
-            <Sparkles className="h-4 w-4 text-white" />
+            <Sparkles className="h-4 w-4 text-fg" />
             <span>Escanear Foto</span>
           </button>
           <button
             onClick={onOpenNewTransaction}
-            className="flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-black uppercase tracking-widest text-black hover:bg-slate-200 transition shadow-lg"
+            className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-on-primary hover:bg-primary-hover transition shadow-lg"
           >
             <Plus className="h-4 w-4 stroke-[3]" />
             <span>Nova Transação</span>
@@ -169,69 +177,69 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Metric Cards Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Receitas */}
-        <div className="rounded-2xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/40">Receitas</span>
-            <div className="rounded-full bg-[#4ADE80]/10 p-2.5 text-[#4ADE80]">
+            <span className="text-xs font-semibold text-faint">Receitas</span>
+            <div className="rounded-full bg-income/10 p-2.5 text-income">
               <TrendingUp className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-4 text-3xl font-mono font-bold text-[#4ADE80]">
+          <p className="mt-4 text-3xl tabular-nums font-bold text-income">
             {formatCurrency(totalIncome)}
           </p>
-          <p className="mt-1 text-[10px] font-black uppercase tracking-wider text-white/30">
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
             Entradas confirmadas
           </p>
         </div>
 
         {/* Despesas */}
-        <div className="rounded-2xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/40">Despesas</span>
-            <div className="rounded-full bg-[#F87171]/10 p-2.5 text-[#F87171]">
+            <span className="text-xs font-semibold text-faint">Despesas</span>
+            <div className="rounded-full bg-expense/10 p-2.5 text-expense">
               <TrendingDown className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-4 text-3xl font-mono font-bold text-[#F87171]">
+          <p className="mt-4 text-3xl tabular-nums font-bold text-expense">
             {formatCurrency(totalExpense)}
           </p>
-          <p className="mt-1 text-[10px] font-black uppercase tracking-wider text-white/30">
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
             Gastos totais lançados
           </p>
         </div>
 
         {/* Saldo do Mês */}
-        <div className="rounded-2xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/40">Saldo do Mês</span>
-            <div className="rounded-full bg-white/10 p-2.5 text-white">
+            <span className="text-xs font-semibold text-faint">Saldo do Mês</span>
+            <div className="rounded-full bg-fg/10 p-2.5 text-fg">
               <Wallet className="h-4 w-4" />
             </div>
           </div>
           <p
-            className={`mt-4 text-3xl font-mono font-bold ${
-              netBalance >= 0 ? 'text-white' : 'text-[#F87171]'
+            className={`mt-4 text-3xl tabular-nums font-bold ${
+              netBalance >= 0 ? 'text-fg' : 'text-expense'
             }`}
           >
             {formatCurrency(netBalance)}
           </p>
-          <p className="mt-1 text-[10px] font-black uppercase tracking-wider text-white/30">
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
             Receita líquida restante
           </p>
         </div>
 
         {/* Taxa de Poupança */}
-        <div className="rounded-2xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-white/40">Taxa de Poupança</span>
-            <div className="rounded-full bg-indigo-500/10 p-2.5 text-indigo-300">
+            <span className="text-xs font-semibold text-faint">Taxa de Poupança</span>
+            <div className="rounded-full bg-indigo-500/10 p-2.5 text-primary">
               <PiggyBank className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-4 text-3xl font-mono font-bold text-indigo-300">
+          <p className="mt-4 text-3xl tabular-nums font-bold text-primary">
             {savingsRate}%
           </p>
-          <p className="mt-1 text-[10px] font-black uppercase tracking-wider text-white/30">
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-faint">
             Economizado do total
           </p>
         </div>
@@ -240,17 +248,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Main Grid: Charts & Budget Progress */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Expenses Pie Chart */}
-        <div className="lg:col-span-2 rounded-3xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="lg:col-span-2 rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl font-black uppercase tracking-tight text-white">
+              <h2 className="text-xl font-bold tracking-tight text-fg">
                 Distribuição por Categoria
               </h2>
-              <p className="text-xs text-white/40">Visão analítica das despesas no mês</p>
+              <p className="text-xs text-faint">Visão analítica das despesas no mês</p>
             </div>
             <button
               onClick={() => onNavigateTab('reports')}
-              className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white/60 hover:text-white transition"
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-fg transition"
             >
               <span>Relatórios</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -258,8 +266,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {categoryPieData.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center text-white/30">
-              <p className="text-xs font-black uppercase tracking-widest">Nenhuma despesa lançada neste mês.</p>
+            <div className="flex h-64 flex-col items-center justify-center text-faint">
+              <p className="text-xs font-semibold">Nenhuma despesa lançada neste mês.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
@@ -277,17 +285,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       paddingAngle={4}
                     >
                       {categoryPieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} stroke="#121212" strokeWidth={2} />
+                        <Cell key={`cell-${index}`} fill={entry.color} stroke="var(--surface)" strokeWidth={2} />
                       ))}
                     </Pie>
                     <Tooltip
                       formatter={(val: number) => formatCurrency(val)}
                       contentStyle={{
                         borderRadius: '16px',
-                        backgroundColor: '#0A0A0A',
-                        borderColor: 'rgba(255,255,255,0.2)',
-                        color: '#fff',
-                        fontFamily: 'JetBrains Mono',
+                        backgroundColor: 'var(--surface)',
+                        borderColor: 'var(--line-strong)',
+                        color: 'var(--fg)',
+                        fontSize: 12,
                       }}
                     />
                   </PieChart>
@@ -299,19 +307,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {categoryPieData.map((item) => {
                   const pct = totalExpense > 0 ? Math.round((item.value / totalExpense) * 100) : 0;
                   return (
-                    <div key={item.name} className="flex items-center justify-between text-xs p-2 rounded-xl bg-white/5 border border-white/5">
+                    <div key={item.name} className="flex items-center justify-between text-xs p-2 rounded-xl bg-fg/5 border border-line">
                       <div className="flex items-center gap-2.5">
                         <span
                           className="h-3 w-3 rounded-full shrink-0"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="font-bold text-white">
+                        <span className="font-bold text-fg">
                           {item.name}
                         </span>
                       </div>
-                      <div className="text-right font-mono font-bold text-white">
+                      <div className="text-right tabular-nums font-bold text-fg">
                         {formatCurrency(item.value)}{' '}
-                        <span className="text-[10px] text-white/40 font-normal">({pct}%)</span>
+                        <span className="text-[11px] text-faint font-normal">({pct}%)</span>
                       </div>
                     </div>
                   );
@@ -322,17 +330,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Orçamentos Mensais Widget */}
-        <div className="rounded-3xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl font-black uppercase tracking-tight text-white">
+              <h2 className="text-xl font-bold tracking-tight text-fg">
                 Orçamentos
               </h2>
-              <p className="text-xs text-white/40">Limites definidos</p>
+              <p className="text-xs text-faint">Limites definidos</p>
             </div>
             <button
               onClick={() => onNavigateTab('budgets')}
-              className="flex items-center gap-1 text-xs font-black uppercase tracking-wider text-white/60 hover:text-white transition"
+              className="flex items-center gap-1 text-xs font-semibold text-muted hover:text-fg transition"
             >
               <span>Ver Todos</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -341,17 +349,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="space-y-4">
             {budgetProgressItems.length === 0 ? (
-              <p className="text-xs text-white/40 text-center py-6 font-black uppercase tracking-widest">
+              <p className="text-xs text-faint text-center py-6 font-semibold">
                 Nenhum orçamento configurado.
               </p>
             ) : (
               budgetProgressItems.slice(0, 4).map((item) => {
-                let barColor = 'bg-white';
-                if (item.percentage >= 100) barColor = 'bg-[#F87171]';
+                let barColor = 'bg-primary';
+                if (item.percentage >= 100) barColor = 'bg-expense';
                 else if (item.percentage >= 80) barColor = 'bg-amber-400';
 
                 return (
-                  <div key={item.id} className="space-y-2 p-3 rounded-2xl bg-white/5 border border-white/5">
+                  <div key={item.id} className="space-y-2 p-3 rounded-xl bg-fg/5 border border-line">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
                         <span
@@ -360,16 +368,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         >
                           <CategoryIcon name={item.categoryIcon} className="h-3.5 w-3.5" />
                         </span>
-                        <span className="font-bold text-white">
+                        <span className="font-bold text-fg">
                           {item.categoryName}
                         </span>
                       </div>
-                      <span className="font-mono font-bold text-white/80 text-[11px]">
+                      <span className="tabular-nums font-bold text-fg/80 text-xs">
                         {formatCurrency(item.spent)} / {formatCurrency(item.limit)}
                       </span>
                     </div>
 
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-fg/10">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                         style={{ width: `${Math.min(100, item.percentage)}%` }}
@@ -386,17 +394,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Credit Cards & Recent Transactions Section */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Credit Card Invoices */}
-        <div className="rounded-3xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
-              <CreditCard className="h-5 w-5 text-white/60" />
-              <h2 className="text-xl font-black uppercase tracking-tight text-white">
+              <CreditCard className="h-5 w-5 text-muted" />
+              <h2 className="text-xl font-bold tracking-tight text-fg">
                 Cartões
               </h2>
             </div>
             <button
               onClick={() => onNavigateTab('accounts')}
-              className="text-xs font-black uppercase tracking-wider text-white/60 hover:text-white transition"
+              className="text-xs font-semibold text-muted hover:text-fg transition"
             >
               Gerenciar
             </button>
@@ -404,7 +412,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="space-y-3">
             {creditCards.length === 0 ? (
-              <p className="text-xs text-white/40 py-4 font-black uppercase tracking-widest text-center">Nenhum cartão cadastrado.</p>
+              <p className="text-xs text-faint py-4 font-semibold text-center">Nenhum cartão cadastrado.</p>
             ) : (
               creditCards.map((card) => {
                 const invoiceAmount = Math.abs(card.balance);
@@ -414,23 +422,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 return (
                   <div
                     key={card.id}
-                    className="rounded-2xl border border-white/10 bg-white/5 p-4"
+                    className="rounded-xl border border-line bg-fg/5 p-4"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-black uppercase tracking-wider text-xs text-white">
+                      <span className="font-semibold text-xs text-fg">
                         {card.name}
                       </span>
-                      <span className="text-xs font-mono font-bold text-[#F87171]">
+                      <span className="text-xs tabular-nums font-bold text-expense">
                         {formatCurrency(invoiceAmount)}
                       </span>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between text-[10px] font-mono text-white/40">
+                    <div className="mt-3 flex items-center justify-between text-[11px] tabular-nums text-faint">
                       <span>Fechamento: dia {card.closingDay || 22}</span>
                       <span>Vencimento: dia {card.dueDay || 5}</span>
                     </div>
 
-                    <div className="mt-2 text-[11px] font-mono font-bold text-[#4ADE80]">
+                    <div className="mt-2 text-xs tabular-nums font-bold text-income">
                       Disponível: {formatCurrency(available)}
                     </div>
                   </div>
@@ -441,24 +449,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Recent Transactions */}
-        <div className="lg:col-span-2 rounded-3xl border border-white/10 bg-[#121212] p-6 shadow-md">
+        <div className="lg:col-span-2 rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl font-black uppercase tracking-tight text-white">
+              <h2 className="text-xl font-bold tracking-tight text-fg">
                 Últimos Lançamentos
               </h2>
-              <p className="text-xs text-white/40">Movimentações recentes</p>
+              <p className="text-xs text-faint">Movimentações recentes</p>
             </div>
             <button
               onClick={() => onNavigateTab('transactions')}
-              className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white/60 hover:text-white transition"
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-fg transition"
             >
               <span>Ver Todos</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-line">
             {recentTransactions.map((tx) => {
               const cat = categories.find((c) => c.id === tx.categoryId);
               const acc = accounts.find((a) => a.id === tx.accountId);
@@ -467,7 +475,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div key={tx.id} className="flex items-center justify-between py-3.5">
                   <div className="flex items-center gap-3.5">
                     <div
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white font-bold"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white font-bold"
                       style={{ backgroundColor: cat?.color || '#6B7280' }}
                     >
                       <CategoryIcon name={cat?.icon || 'Tag'} className="h-5 w-5" />
@@ -475,32 +483,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-bold text-white">
+                        <p className="text-sm font-bold text-fg">
                           {tx.description}
                         </p>
                         {tx.isRecurring && (
-                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white/80">
+                          <span className="rounded-full bg-fg/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-fg/80">
                             Recorrente
                           </span>
                         )}
                         {tx.totalInstallments && (
-                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white/80">
+                          <span className="rounded-full bg-fg/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-fg/80">
                             {tx.currentInstallment}/{tx.totalInstallments}x
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-white/40">
+                      <p className="text-xs text-faint">
                         {formatDate(tx.date)} • {acc?.name || 'Conta'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-right font-mono font-bold text-base">
+                  <div className="text-right tabular-nums font-bold text-base">
                     <span
                       className={
                         tx.type === 'income'
-                          ? 'text-[#4ADE80]'
-                          : 'text-white'
+                          ? 'text-income'
+                          : 'text-fg'
                       }
                     >
                       {tx.type === 'income' ? '+' : '-'} {formatCurrency(tx.amount)}

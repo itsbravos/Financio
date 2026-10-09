@@ -13,6 +13,10 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  Firestore,
   doc,
   setDoc,
   getDoc,
@@ -32,9 +36,20 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-export const db = firebaseConfig.firestoreDatabaseId
-  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-  : getFirestore(app);
+const databaseId = firebaseConfig.firestoreDatabaseId || undefined;
+
+// Local cache lets the data open (and be edited) offline; writes sync when the connection returns
+function createDb(): Firestore {
+  try {
+    const settings = { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) };
+    return databaseId ? initializeFirestore(app, settings, databaseId) : initializeFirestore(app, settings);
+  } catch {
+    // Already initialized (hot reload) or the browser has no IndexedDB: use the default instance
+    return databaseId ? getFirestore(app, databaseId) : getFirestore(app);
+  }
+}
+
+export const db = createDb();
 
 export {
   signInWithPopup,

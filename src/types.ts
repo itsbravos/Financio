@@ -51,11 +51,15 @@ export interface Transaction {
   destinationAccountId?: string; // Para transferências
   isRecurring: boolean;
   recurrenceFrequency?: 'monthly' | 'weekly' | 'yearly';
+  recurrenceEndDate?: string; // YYYY-MM-DD — até quando o lançamento é replicado
   currentInstallment?: number; // ex: 2
   totalInstallments?: number;   // ex: 10 (2/10)
   receiptUrl?: string;
   notes?: string;
   currency?: CurrencyCode;
+  isPaid?: boolean; // false = pendente; ausente (lançamentos antigos) = decide pela data
+  seriesId?: string; // agrupa as ocorrências de um recorrente ou parcelamento
+  invoiceKey?: string; // YYYY-MM da fatura de cartão que esta transferência paga
 }
 
 export interface Budget {

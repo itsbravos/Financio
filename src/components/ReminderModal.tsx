@@ -88,18 +88,18 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
   const filteredCategories = categories.filter((c) => c.type === type);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl bg-[#121212] p-6 shadow-2xl transition-all border border-white/10 text-white max-h-[90vh] overflow-y-auto no-scrollbar">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl transition-all border border-line text-fg max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center gap-2">
-            <Bell className="h-5 w-5 text-[#F59E0B]" />
-            <h2 className="text-lg font-black uppercase tracking-tight text-white">
+            <Bell className="h-5 w-5 text-warning" />
+            <h2 className="text-lg font-semibold tracking-tight text-fg">
               {reminderToEdit ? 'Editar Lembrete' : 'Novo Lembrete de Pagamento'}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-1.5 text-white/40 hover:bg-white/10 hover:text-white"
+            className="rounded-full p-1.5 text-faint hover:bg-fg/10 hover:text-fg"
           >
             <X className="h-5 w-5" />
           </button>
@@ -107,7 +107,7 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Type Toggle: Expense vs Income */}
-          <div className="grid grid-cols-2 gap-2 rounded-full bg-white/5 border border-white/10 p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-full bg-fg/5 border border-line p-1">
             <button
               type="button"
               onClick={() => {
@@ -115,10 +115,10 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
                 const cat = categories.find((c) => c.type === 'expense');
                 if (cat) setCategoryId(cat.id);
               }}
-              className={`rounded-full py-2 text-[10px] font-black uppercase tracking-wider transition ${
+              className={`rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition ${
                 type === 'expense'
-                  ? 'bg-rose-500/20 text-[#F87171] border border-rose-500/40 shadow-sm'
-                  : 'text-white/50 hover:text-white'
+                  ? 'bg-rose-500/20 text-expense border border-rose-500/40 shadow-sm'
+                  : 'text-muted hover:text-fg'
               }`}
             >
               Conta a Pagar (Despesa)
@@ -130,10 +130,10 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
                 const cat = categories.find((c) => c.type === 'income');
                 if (cat) setCategoryId(cat.id);
               }}
-              className={`rounded-full py-2 text-[10px] font-black uppercase tracking-wider transition ${
+              className={`rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition ${
                 type === 'income'
-                  ? 'bg-emerald-500/20 text-[#4ADE80] border border-emerald-500/40 shadow-sm'
-                  : 'text-white/50 hover:text-white'
+                  ? 'bg-emerald-500/20 text-income border border-emerald-500/40 shadow-sm'
+                  : 'text-muted hover:text-fg'
               }`}
             >
               Valor a Receber (Receita)
@@ -141,7 +141,7 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
               Descrição / Título do Lembrete *
             </label>
             <input
@@ -150,13 +150,13 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
               placeholder="Ex: Fatura Cartão, Conta de Luz, Aluguel, Salário..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white focus:border-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-line bg-fg/5 px-4 py-2.5 text-sm font-semibold text-fg focus:border-primary focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
                 Valor Previsto *
               </label>
               <input
@@ -165,18 +165,18 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
                 placeholder="0,00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-base font-mono font-bold text-white focus:border-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-line bg-fg/5 px-4 py-2 text-base tabular-nums font-bold text-fg focus:border-primary focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
                 Moeda
               </label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="mt-1 w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white focus:border-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg focus:border-primary focus:outline-none"
               >
                 {(Object.keys(CURRENCY_NAMES) as CurrencyCode[]).map((c) => (
                   <option key={c} value={c}>
@@ -189,7 +189,7 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
                 Data do Vencimento *
               </label>
               <input
@@ -197,18 +197,18 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
                 required
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-mono font-bold text-white focus:border-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-line bg-fg/5 px-4 py-2 text-xs tabular-nums font-bold text-fg focus:border-primary focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
                 Avisar Com Antecedência
               </label>
               <select
                 value={reminderDaysBefore}
                 onChange={(e) => setReminderDaysBefore(Number(e.target.value))}
-                className="mt-1 w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white focus:border-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg focus:border-primary focus:outline-none"
               >
                 <option value={0}>No dia do vencimento</option>
                 <option value={1}>1 dia antes</option>
@@ -222,13 +222,13 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
                 Categoria
               </label>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white focus:border-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg focus:border-primary focus:outline-none"
               >
                 <option value="">Sem categoria</option>
                 {filteredCategories.map((c) => (
@@ -240,13 +240,13 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
                 Conta Associada
               </label>
               <select
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs font-bold text-white focus:border-white focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs font-bold text-fg focus:border-primary focus:outline-none"
               >
                 <option value="">Nenhuma conta específica</option>
                 {accounts.map((a) => (
@@ -259,13 +259,13 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
               Repetição / Recorrência
             </label>
             <select
               value={recurrence}
               onChange={(e) => setRecurrence(e.target.value as any)}
-              className="mt-1 w-full rounded-2xl border border-white/10 bg-[#1A1A1A] px-4 py-2.5 text-xs font-bold text-white focus:border-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-xs font-bold text-fg focus:border-primary focus:outline-none"
             >
               <option value="none">Apenas uma vez</option>
               <option value="monthly">Mensalmente</option>
@@ -275,7 +275,7 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-faint">
               Observações
             </label>
             <textarea
@@ -283,21 +283,21 @@ export const ReminderModal: React.FC<ReminderModalProps> = ({
               placeholder="Código de barras, chave Pix ou detalhes do pagamento..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="mt-1 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-white focus:border-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-line bg-fg/5 px-4 py-2 text-sm text-fg focus:border-primary focus:outline-none"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
+          <div className="flex justify-end gap-3 pt-4 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full px-5 py-2.5 text-xs font-black uppercase tracking-wider text-white/50 hover:bg-white/10 hover:text-white"
+              className="rounded-full px-5 py-2.5 text-xs font-semibold text-muted hover:bg-fg/10 hover:text-fg"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="rounded-full bg-white px-6 py-2.5 text-[11px] font-black uppercase tracking-widest text-black hover:bg-slate-200 transition shadow-md"
+              className="rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover transition shadow-sm"
             >
               Salvar Lembrete
             </button>
